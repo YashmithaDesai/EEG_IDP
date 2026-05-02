@@ -1,3 +1,4 @@
+import glob
 import os
 import pickle
 import numpy as np
@@ -10,7 +11,12 @@ import joblib
 # CONFIG
 # -----------------------------
 DATA_PATH = "data_preprocessed_python"
-FILES = ["s01.dat", "s02.dat", "s03.dat"]  # you can add more
+# Add more subject files here, e.g. s04.dat, s05.dat, s06.dat
+FILES = ["s01.dat", "s02.dat", "s03.dat","s04.dat","s05.dat","s06.dat","s07.dat"]
+# If you want to automatically use every subject file in the folder, leave FILES empty
+if not FILES:
+    FILES = sorted([os.path.basename(p) for p in glob.glob(os.path.join(DATA_PATH, "s*.dat"))])
+
 CHANNELS = [0, 1]  # Fp1, Fp2
 FS = 128  # sampling rate (DEAP)
 
@@ -20,7 +26,7 @@ FS = 128  # sampling rate (DEAP)
 def bandpower(signal, band):
     f, Pxx = welch(signal, FS, nperseg=256)
     idx = (f >= band[0]) & (f <= band[1])
-    return np.trapz(Pxx[idx], f[idx])
+    return np.trapezoid(Pxx[idx], f[idx])
 
 # -----------------------------
 # FEATURE EXTRACTION
@@ -72,6 +78,7 @@ for file in FILES:
 X_final = np.array(all_features)
 y_final = np.array(all_labels)
 
+print("Using files:", FILES)
 print("Dataset shape:", X_final.shape)
 
 # -----------------------------

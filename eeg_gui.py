@@ -26,7 +26,7 @@ model = joblib.load("eeg_model.pkl")
 def bandpower(signal, band):
     f, Pxx = welch(signal, FS, nperseg=128)
     idx = (f >= band[0]) & (f <= band[1])
-    return np.trapz(Pxx[idx], f[idx])
+    return np.trapezoid(Pxx[idx], f[idx])
 
 def extract_features(signal):
     alpha = bandpower(signal, [8,13])
@@ -49,6 +49,9 @@ is_playback = False
 
 threshold = 0.5
 calibrated = False
+
+# Calibration storage
+calibration_values = []
 
 # ---------------- SERIAL THREAD ----------------
 def read_serial():
@@ -182,9 +185,6 @@ def update_plot():
         ax.set_xlim(0, len(signal_history))
         canvas.draw()
     root.after(100, update_plot)
-
-# Calibration storage
-calibration_values = []
 
 # Start threads
 threading.Thread(target=read_serial, daemon=True).start()
